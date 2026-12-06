@@ -80,7 +80,8 @@ the steps below are the short version).
    guidance) — it never fabricates a verdict.
 4. Open the issue, open the Proof-Before-Merge panel, paste the PR URL,
    click **Check merge readiness**. Or ask Rovo: `Is this PR ready to
-   merge?`
+   merge?` Ask Rovo by issue key (e.g., 'Is CLSD-6 ready to merge?') —
+   Rovo runs the deterministic check and cites it.
 
 ## Privacy
 
