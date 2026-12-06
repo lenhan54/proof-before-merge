@@ -51,8 +51,8 @@ checklist:
   `check-pr-diff`, `merge-readiness`) are exposed to MCP-compatible apps.
 
 The same checks run from three places: the Jira issue panel, the Rovo
-agent, and MCP. The verdict is deterministic — it comes only from the
-tool, never from the model.
+agent, and MCP. The checks are deterministic — the verdict is computed by the
+tool, not by the model.
 
 One honest limit: the verdict appears in the Jira panel, the Rovo chat,
 and MCP — not as a native check on the Bitbucket pull request page. A
