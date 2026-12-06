@@ -23,7 +23,7 @@ deterministic GO / NO-GO / NEEDS-MORE-EVIDENCE verdict with a cited
 checklist:
 
 - **Reads the issue**: status, assignee, priority. An unassigned or
-  closed issue blocks the merge.
+  closed issue is a FAIL — the verdict is NO-GO.
 - **Reads the decisions**: every Confluence decision page linked to the
   issue, with staleness (a decision older than the configured max age is
   a FAIL). A change with no decision governing it is
@@ -53,6 +53,16 @@ checklist:
 The same checks run from three places: the Jira issue panel, the Rovo
 agent, and MCP. The verdict is deterministic — it comes only from the
 tool, never from the model.
+
+One honest limit: the verdict appears in the Jira panel, the Rovo chat,
+and MCP — not as a native check on the Bitbucket pull request page. A
+native Bitbucket required merge check cannot be registered from this
+app, because Forge forbids mixing the Bitbucket workspace scope
+(`read:pullrequest:bitbucket`) with Jira/Confluence site scopes in one
+app (`forge lint` fails both ways). A separate Bitbucket-only app would
+be needed for that; it is post-hackathon work. Until then the verdict is
+advisory: it tells you not to merge, but nothing on the pull request
+page blocks the merge by itself.
 
 ## Setup
 
