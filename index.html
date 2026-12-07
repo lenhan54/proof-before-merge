@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proof-Before-Merge — Interactive Verdict Simulator</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 0 16px 48px; max-width: 860px; margin-left: auto; margin-right: auto; line-height: 1.5; }
+  h1 { font-size: 26px; margin: 28px 0 4px; }
+  .sub { color: #666; margin: 0 0 20px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+  .tabs button { font: inherit; padding: 9px 14px; border: 1px solid #999; border-radius: 8px; background: none; cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: #0052cc; color: #fff; border-color: #0052cc; }
+  .verdict { display: inline-block; font-weight: 700; font-size: 18px; padding: 6px 14px; border-radius: 8px; margin: 4px 0 12px; }
+  .verdict.go { background: #e3fcef; color: #006644; }
+  .verdict.nogo { background: #ffebe6; color: #bf2600; }
+  .verdict.nme { background: #fffae6; color: #974100; }
+  .meta { margin: 0 0 16px; }
+  .meta dt { font-weight: 700; display: inline; }
+  .meta dd { display: inline; margin: 0 16px 0 4px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #ddd; vertical-align: top; }
+  th { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: #666; }
+  .pass { color: #006644; font-weight: 700; }
+  .fail { color: #bf2600; font-weight: 700; }
+  .unknown { color: #974100; font-weight: 700; }
+  .note { background: #f4f5f7; border-radius: 8px; padding: 12px 14px; margin-top: 24px; font-size: 14px; }
+  .note p { margin: 6px 0; }
+  code { font-size: 13px; }
+  a { color: #0052cc; }
+</style>
+</head>
+<body>
+<h1>Proof-Before-Merge — Interactive Verdict Simulator</h1>
+<p class="sub">Try the verdict logic in your browser, no install needed. Pick a sample pull request and see the same deterministic verdict the real tool returns: GO, NO-GO, or NEEDS-MORE-EVIDENCE, with cited evidence for every check.</p>
+
+<div class="tabs" role="tablist" aria-label="Sample scenarios">
+  <button role="tab" aria-selected="true" data-scenario="go">1 · GO — clean PR</button>
+  <button role="tab" aria-selected="false" data-scenario="nogo">2 · NO-GO — unapproved PR</button>
+  <button role="tab" aria-selected="false" data-scenario="nme">3 · NEEDS-MORE-EVIDENCE — issue only</button>
+  <button role="tab" aria-selected="false" data-scenario="stale">4 · STALE — decision aged out</button>
+</div>
+
+<div id="scenario"></div>
+
+<div class="note">
+  <p><strong>What this page is.</strong> A demo with sample data taken from real verified runs of Proof-Before-Merge (Jira + Confluence + Bitbucket, December 2026). The real tool runs the same 11 deterministic checks live against your issue, decision pages and PR diff — no AI judgement in the verdict. The verdict rules are: any FAIL → NO-GO; UNKNOWN with no FAIL → NEEDS-MORE-EVIDENCE; all PASS → GO.</p>
+  <p><strong>Try the real app.</strong> <a href="https://developer.atlassian.com/console/install/dfa5d44d-2da6-46e7-ab44-b989c8726b73?signature=AYABeOkFBbJzuVjAxWMJA8%2Bsc34AAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBAfFUf5rrSiBISMb3x%2FF%2BCgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDGXQNPbWym3WL5xdwQIBEIA7oj%2BIYIxxwEwdQ%2Bu7VZXLyoUUz5Z%2Fqc70pcf8%2B4cloza%2FOUKC8341kOcWLXtSv7Uk3NHz3OTPXy9JC8wAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgE0M3TYR6DbiwdIlfLPtqMpAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMYHvbBtN5Kxzn6IZ%2FAgEQgDuEVilDBDEteJ4HBVyMU9pOSTqK4YGq2fGKaheR7TuveOg6B%2FShvTeOzmC83%2FqeC%2F4fh8dQGn0EV2RnjQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAWx4LiC1m3qyzfROoouRO7MAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAz6EaZlm1BaVUkSOZcCARCAOy626Z84Xc458Zlc%2BHPxcNeoWnEKPA9%2FZQnZ1e1Zgu9FzIUbDe4U8QWECtd6d0S6lPAa57ixj2Ogp8o0AgAAAAAMAAAQAAAAAAAAAAAAAAAAAKsiAQXMMT4ezzSHSP4s7G3%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADLRPXp6LMsHUQBmInzkWveSMFzAPWcimI4Rm%2B4R3ucYTL8KsofD1zz1S0I4yBz%2F8rs9vR2tGEokVbroH%2F2IMlI078Y%3D&amp;product=confluence&amp;product=jira">Install Proof-Before-Merge</a> (Jira + Confluence, 7 scopes). Source, privacy policy, terms and setup guide: <a href="https://github.com/lenhan54/proof-before-merge">github.com/lenhan54/proof-before-merge</a>.</p>
+  <p><strong>Sample-data sources.</strong> Scenario 1: PR #1, workspace one-atlas-vqkz, GO 11/11 (verified 05/12/2026). Scenario 2: PD-1, workspace proof-before-merge-demo, NO-GO 10 PASS / 1 FAIL, verified live 07/12/2026 (panel + re-run). Scenario 3: issue CLSD-6 with no PR URL — the tool asks for the PR URL instead of guessing. Scenario 4: D3 time-dimension demo — decision page aged past the 7-day max age, so the Decisions-current check fails.</p>
+</div>
+
+<script>
+const CHECKS = [
+  "Issue readable", "Issue assigned", "Issue still open", "PR readable",
+  "Issue linked to PR", "PR still open", "PR approved", "No sensitive files",
+  "Decisions current", "Decision constraints", "No merge conflicts"
+];
+
+const SCENARIOS = {
+  go: {
+    title: "Scenario 1 — GO: a clean pull request",
+    verdict: "GO", verdictClass: "go", score: "11 PASS / 0 FAIL",
+    meta: [
+      ["Issue", "CLSD-9 — Add login rate limiting (Jira, Open, assigned)"],
+      ["Pull request", "PR #1 — one-atlas-vqkz/proof-test (open, approved)"],
+      ["Decision", "Decision: login rate limiting — MUST NOT CONTAIN: eval("]
+    ],
+    checks: [
+      ["PASS", "Issue readable — title, status and assignee returned by the Jira API."],
+      ["PASS", "Issue assigned — assignee is set."],
+      ["PASS", "Issue still open — status is Open, not Done or Closed."],
+      ["PASS", "PR readable — title, description, branch and diff returned by the Bitbucket API."],
+      ["PASS", "Issue linked to PR — PR title and description mention the issue key."],
+      ["PASS", "PR still open — state is OPEN."],
+      ["PASS", "PR approved — at least one reviewer approved."],
+      ["PASS", "No sensitive files — diff scanned with 21 secret patterns; no match."],
+      ["PASS", "Decisions current — linked decision page is fresh (age within max age)."],
+      ["PASS", "Decision constraints — diff contains no eval( ; constraint satisfied."],
+      ["PASS", "No merge conflicts — Bitbucket reports the PR as mergeable."]
+    ]
+  },
+  nogo: {
+    title: "Scenario 2 — NO-GO: PR not approved yet",
+    verdict: "NO-GO", verdictClass: "nogo", score: "10 PASS / 1 FAIL",
+    meta: [
+      ["Issue", "PD-1 — Add login rate limiting (Jira, To Do, Highest)"],
+      ["Pull request", "PR #1 — proof-before-merge-demo/proof-test-demo (open, +26 lines, token bucket)"],
+      ["Decision", "Decision: login rate limiting — MUST NOT CONTAIN: setInterval()"]
+    ],
+    checks: [
+      ["PASS", "Issue readable — title, status and assignee returned by the Jira API."],
+      ["PASS", "Issue assigned — assignee is set."],
+      ["PASS", "Issue still open — status is To Do."],
+      ["PASS", "PR readable — title, description, branch and diff returned by the Bitbucket API."],
+      ["PASS", "Issue linked to PR — PR title and description mention PD-1."],
+      ["PASS", "PR still open — state is OPEN."],
+      ["FAIL", "PR approved — No reviewer has approved yet."],
+      ["PASS", "No sensitive files — diff scanned with 21 secret patterns; no match."],
+      ["PASS", "Decisions current — linked decision page is fresh (age within max age)."],
+      ["PASS", "Decision constraints — diff contains no setInterval( ; constraint satisfied."],
+      ["PASS", "No merge conflicts — Bitbucket reports the PR as mergeable."]
+    ]
+  },
+  nme: {
+    title: "Scenario 3 — NEEDS-MORE-EVIDENCE: issue only, no pull request",
+    verdict: "NEEDS-MORE-EVIDENCE", verdictClass: "nme", score: "4 PASS / 0 FAIL / 7 UNKNOWN",
+    meta: [
+      ["Issue", "CLSD-6 — Add login rate limiting (Jira, Open, Critical)"],
+      ["Pull request", "(none provided — the tool was asked by issue key only)"],
+      ["Decision", "Decision: login rate limiting — MUST NOT CONTAIN: setInterval("]
+    ],
+    checks: [
+      ["PASS", "Issue readable — title, status and assignee returned by the Jira API."],
+      ["PASS", "Issue assigned — assignee is set."],
+      ["PASS", "Issue still open — status is Open."],
+      ["UNKNOWN", "PR readable — no pull request URL was provided."],
+      ["UNKNOWN", "Issue linked to PR — no pull request URL was provided."],
+      ["UNKNOWN", "PR still open — no pull request URL was provided."],
+      ["UNKNOWN", "PR approved — no pull request URL was provided."],
+      ["UNKNOWN", "No sensitive files — no diff to scan without a pull request."],
+      ["PASS", "Decisions current — linked decision page is fresh (age within max age)."],
+      ["UNKNOWN", "Decision constraints — no diff to check without a pull request."],
+      ["UNKNOWN", "No merge conflicts — no pull request to check."]
+    ]
+  },
+  stale: {
+    title: "Scenario 4 — STALE: the linked decision aged out (time dimension)",
+    verdict: "NO-GO", verdictClass: "nogo", score: "10 PASS / 1 FAIL",
+    meta: [
+      ["Issue", "CLSD-8 — Add login rate limiting (Jira, Open, Critical)"],
+      ["Pull request", "PR #14 — proof-before-merge-demo/proof-test-demo (open, approved)"],
+      ["Decision", "Decision: login rate limiting — MUST NOT CONTAIN: eval( — last modified 05/12/2026"]
+    ],
+    checks: [
+      ["PASS", "Issue readable — title, status and assignee returned by the Jira API."],
+      ["PASS", "Issue assigned — assignee is set."],
+      ["PASS", "Issue still open — status is Open."],
+      ["PASS", "PR readable — title, description, branch and diff returned by the Bitbucket API."],
+      ["PASS", "Issue linked to PR — PR title and description mention the issue key."],
+      ["PASS", "PR still open — state is OPEN."],
+      ["PASS", "PR approved — at least one reviewer approved."],
+      ["PASS", "No sensitive files — diff scanned with 21 secret patterns; no match."],
+      ["FAIL", "Decisions current — decision page age 8 days exceeds max age 7 days (last modified 05/12/2026)."],
+      ["PASS", "Decision constraints — diff contains no eval( ; constraint satisfied."],
+      ["PASS", "No merge conflicts — Bitbucket reports the PR as mergeable."]
+    ]
+  }
+};
+
+function render(key) {
+  const s = SCENARIOS[key];
+  const rows = s.checks.map(([status, ev], i) => {
+    const cls = status === "PASS" ? "pass" : status === "FAIL" ? "fail" : "unknown";
+    return `<tr><td>${i + 1}. ${CHECKS[i]}</td><td class="${cls}">${status}</td><td>${ev}</td></tr>`;
+  }).join("");
+  const meta = s.meta.map(([k, v]) => `<dt>${k}:</dt><dd>${v}</dd>`).join("");
+  document.getElementById("scenario").innerHTML =
+    `<h2>${s.title}</h2>` +
+    `<span class="verdict ${s.verdictClass}">${s.verdict} — ${s.score}</span>` +
+    `<dl class="meta">${meta}</dl>` +
+    `<table><thead><tr><th>Check</th><th>Result</th><th>Evidence</th></tr></thead><tbody>${rows}</tbody></table>`;
+  document.querySelectorAll(".tabs button").forEach(b =>
+    b.setAttribute("aria-selected", b.dataset.scenario === key ? "true" : "false"));
+}
+
+document.querySelectorAll(".tabs button").forEach(b =>
+  b.addEventListener("click", () => render(b.dataset.scenario)));
+render("go");
+</script>
+</body>
+</html>
