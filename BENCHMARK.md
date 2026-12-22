@@ -67,4 +67,4 @@ CLSD-6 GO 11/11. False GO in these live fixtures: 0.
 Latest: test-weakening detection (skipped/focused/deleted tests, code without test change), comment/string-aware banned-pattern scan with file:line evidence, and JSON + SARIF 2.1.0 evidence-pack export.
 
 Adversarial update: 44 cases total, TP24 FP0 TN20 FN0 on labelled fixtures. Obfuscation alias/split/spaced/innerHTML+=/split-secret patterns in the fixture are caught; patterns outside the fixture remain a stated limit. Precision/recall 1.000 is on this small author-written fixture, not an independent held-out set.
-Held-out blind-ish set: 12 cases TP7 FP0 TN5 FN0. Platform limits documented: Forge scope split, team-managed validator fallback.
+Held-out blind-ish set: 12 cases TP7 FP0 TN5 FN0 precision/recall 1.000, labels frozen in tests/benchmark-heldout.mjs SHA256 6d66182d2a44ed758c81c4e4fe1759f9eb31552a0ca932220e93d927995b1e64, rerun: node tests/benchmark-heldout.mjs. Still not third-party independent. Platform limits documented: Forge scope split, team-managed validator fallback.
