@@ -214,3 +214,19 @@ merely mention secrets are review material, not a block; author self-approval is
 independent review. Adversarial regression set: 21 cases TP14 FP0 TN7
 FN0 plus wiring guards, all exit 0. Author-written fixtures, not an
 independent held-out evaluation.
+
+## Threat model and compliance mapping
+
+Threats the gate is built against, and the control for each:
+
+| Threat | Control |
+|---|---|
+| PR author waives their own approval requirement | Guard reads repo policy from the destination branch, never the PR source |
+| Obfuscated banned code (alias, computed member, constant folding, destructuring, multiline) | Same alias/taint scan wired into the verdict and the native Guard, adversarial regression FP0 |
+| Secret split across strings/lines or base64-wrapped | Squashed-form and decoded token-pattern scan; truncated scan is UNKNOWN, never a clean PASS |
+| Sensitive file buried past the first diff page | Diffstat pagelen 100, fail-closed when more pages exist |
+| Self-approval presented as independent review | Disclosed in the check detail; author cannot acknowledge their own FAIL |
+| Prompt injection in issue/PR text | Verdict is deterministic rules with cited evidence, no AI judgement in the gate |
+| Stale decision used to justify a merge | Decision-current check fails when the decision page ages past its max age |
+
+Compliance mapping (evidence, not certification): change-management approval evidence (SOC 2 CC8.1 style), segregation of duties via reviewer approval + author-ack ban (CC6.1 style), audit trail via SHA-256 sign-off receipt bound to repo/head/base, secret-management gate (CC6.6 style). The installed app reads Bitbucket through a stored API token because Forge cannot hold Bitbucket workspace scopes with Jira site scopes; the native Guard is zero-token and Runs on Atlassian eligible.
