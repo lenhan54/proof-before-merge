@@ -34,8 +34,8 @@ as a regression check, not a field accuracy claim.
 | credentials doc | BLOCK | BLOCK | correct |
 | normal migration | ALLOW | ALLOW | correct |
 | env example | ALLOW | ALLOW | correct |
-| banned in comment | ALLOW | BLOCK | WRONG |
-| banned in string | ALLOW | BLOCK | WRONG |
+| banned in comment | ALLOW | ALLOW | correct |
+| banned in string | ALLOW | ALLOW | correct |
 | secret-like short token | ALLOW | ALLOW | correct |
 | slack token | BLOCK | BLOCK | correct |
 | google key | BLOCK | BLOCK | correct |
@@ -44,9 +44,8 @@ as a regression check, not a field accuracy claim.
 | verdict NEEDS-MORE-EVIDENCE | NEEDS-MORE-EVIDENCE | NEEDS-MORE-EVIDENCE | correct |
 | verdict NO-GO | NO-GO | NO-GO | correct |
 
-**TP=12 FP=2 TN=8 FN=0, precision=1.000, recall=1.000, false GO=0/4 verdict fixtures.**
-Known false positives: banned pattern inside a comment or a string literal
-is blocked (the gate scans added lines literally, by design fail-closed).
+**Expanded adversarial fixture: 36 cases, TP=17 FP=0 TN=19 FN=0, precision=1.000, recall=1.000, false GO=0/4 verdict fixtures, test-weakening 4/4.**
+Comment/string false positives were removed by comment/string-aware scanning; secret scanning still scans strings/comments.
 
 ## Live fixtures
 PR #1 Guard pass; PR #5 Guard blocked (banned pattern); PD-1 NO-GO;
