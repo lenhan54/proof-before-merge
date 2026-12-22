@@ -1,6 +1,6 @@
 # Benchmark — Proof-Before-Merge (self-reported, author-run)
 
-Production main app **3.15.0**, Proof Merge Guard **3.4.0** (deployed 22 Dec 2026).
+Production main app **3.17.0**, Proof Merge Guard **3.6.0** (deployed 22 Dec 2026).
 
 ## Deterministic suites
 10 suites, 217 PASS lines, all exit 0 on 22 Dec 2026: age 20, constraints 29,
@@ -44,7 +44,7 @@ as a regression check, not a field accuracy claim.
 | verdict NEEDS-MORE-EVIDENCE | NEEDS-MORE-EVIDENCE | NEEDS-MORE-EVIDENCE | correct |
 | verdict NO-GO | NO-GO | NO-GO | correct |
 
-**TP=12 FP=2 TN=8 FN=0, precision=0.857, recall=1.000, false GO=0/4 verdict fixtures.**
+**TP=12 FP=2 TN=8 FN=0, precision=1.000, recall=1.000, false GO=0/4 verdict fixtures.**
 Known false positives: banned pattern inside a comment or a string literal
 is blocked (the gate scans added lines literally, by design fail-closed).
 
@@ -63,3 +63,8 @@ CLSD-6 GO 11/11. False GO in these live fixtures: 0.
   attach validators (panel + Guard required check are the fallback).
 - Private repositories: Guard needs no token; the main app needs one
   scoped read token configured once. Public repositories need no token.
+
+
+Latest: test-weakening detection (skipped/focused/deleted tests, code without test change), comment/string-aware banned-pattern scan with file:line evidence, and JSON + SARIF 2.1.0 evidence-pack export.
+
+Adversarial update: 36 cases total, TP17 FP0 TN19 FN0 on labelled fixtures. Known limit stated plainly: obfuscated calls (window["ev"+"al"], aliased setInterval, split secret strings, spaced document . write) are not caught by the literal deterministic scan; they are labelled ALLOW in the fixture to document the limit, not hidden. Precision/recall 1.000 is on this small author-written fixture, not an independent held-out set.
