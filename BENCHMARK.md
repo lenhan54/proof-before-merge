@@ -1,6 +1,6 @@
 # Benchmark — Proof-Before-Merge (self-reported, author-run)
 
-Production main app **3.31.0**, Proof Merge Guard **3.8.0** (deployed 22 Dec 2026).
+Production main app **3.32.0**, Proof Merge Guard **3.9.0** (deployed 22 Dec 2026).
 
 ## Deterministic suites
 10 suites, 217 PASS lines, all exit 0 on 22 Dec 2026: age 20, constraints 29,
@@ -69,4 +69,5 @@ Latest: test-weakening detection (skipped/focused/deleted tests, code without te
 Adversarial update: 44 cases total, TP24 FP0 TN20 FN0 on labelled fixtures. Obfuscation alias/split/spaced/innerHTML+=/split-secret patterns in the fixture are caught; patterns outside the fixture remain a stated limit. Precision/recall 1.000 is on this small author-written fixture, not an independent held-out set.
 Held-out blind-ish set: 12 cases TP7 FP0 TN5 FN0 precision/recall 1.000, labels frozen in tests/benchmark-heldout.mjs SHA256 6d66182d2a44ed758c81c4e4fe1759f9eb31552a0ca932220e93d927995b1e64, rerun: node tests/benchmark-heldout.mjs. Still not third-party independent. Platform limits documented: Forge scope split, team-managed validator fallback.
 COO blind set: 20 cases TP10 FP0 TN10 FN0 precision/recall 1.000 after alias-chain/template/computed-member fix; initial run recall 0.500 recorded honestly.
-Corpus expanded 40 TP20 FP0 TN20; taint-lite user-input sink.
+Corpus 40 TP20 FP0 TN20 is a duplicate-case regression set (20 eval variants + 20 clean constants), not independent evidence; taint-lite user-input sink.
+Final hardening 3.32.0/3.9.0: adversarial regression 21 cases TP14 FP0 TN7 FN0 (window/globalThis alias, destructuring, multiline alias, indirect eval, Reflect.apply, string-form timers, controls myeval/setTimeout(fn)); wiring guards prove the benchmarked scan runs in the verdict and the Guard; Guard policy from destination branch; truncated scan UNKNOWN; split-secret squashed scan; self-approval disclosed.
