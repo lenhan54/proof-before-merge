@@ -113,7 +113,7 @@ Full policy: [Privacy Policy](PRIVACY.md).
   Sign-off records store verdict, counts, evidence checklist, time, and
   account ID where available. Other content is read to produce a verdict.
 - **The deterministic check uses no LLM.** The panel and the MCP tools
-  run in Forge functions; your content stays inside the Atlassian site
+  run in Forge functions; checks run in Forge; Rovo may process issue context through Atlassian Rovo
   and the Bitbucket API call.
 - **The Rovo agent chat does use Atlassian's AI.** When you ask Rovo a
   question, it sends the tool results it needs (issue text, decision
