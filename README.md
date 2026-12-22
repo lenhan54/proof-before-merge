@@ -9,9 +9,9 @@ gives a deterministic verdict: GO, NO-GO, or NEEDS-MORE-EVIDENCE.
 
 [Install Proof-Before-Merge](https://developer.atlassian.com/console/install/dfa5d44d-2da6-46e7-ab44-b989c8726b73?signature=AYABeOkFBbJzuVjAxWMJA8%2Bsc34AAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBAfFUf5rrSiBISMb3x%2FF%2BCgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDGXQNPbWym3WL5xdwQIBEIA7oj%2BIYIxxwEwdQ%2Bu7VZXLyoUUz5Z%2Fqc70pcf8%2B4cloza%2FOUKC8341kOcWLXtSv7Uk3NHz3OTPXy9JC8wAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgE0M3TYR6DbiwdIlfLPtqMpAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMYHvbBtN5Kxzn6IZ%2FAgEQgDuEVilDBDEteJ4HBVyMU9pOSTqK4YGq2fGKaheR7TuveOg6B%2FShvTeOzmC83%2FqeC%2F4fh8dQGn0EV2RnjQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAWx4LiC1m3qyzfROoouRO7MAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAz6EaZlm1BaVUkSOZcCARCAOy626Z84Xc458Zlc%2BHPxcNeoWnEKPA9%2FZQnZ1e1Zgu9FzIUbDe4U8QWECtd6d0S6lPAa57ixj2Ogp8o0AgAAAAAMAAAQAAAAAAAAAAAAAAAAAKsiAQXMMT4ezzSHSP4s7G3%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADLRPXp6LMsHUQBmInzkWveSMFzAPWcimI4Rm%2B4R3ucYTL8KsofD1zz1S0I4yBz%2F8rs9vR2tGEokVbroH%2F2IMlI078Y%3D&product=confluence&product=jira)
 
-Install takes about two minutes and covers Jira **and** Confluence in one
-flow. Both products are required — the app reads issues from Jira and
-decisions from Confluence. Re-verify the link before relying on it: if it
+Production main app **3.4.0**. Install takes about two minutes. Jira is
+required and Confluence is optional in Forge compatibility, so both share
+one installation and storage; connect Confluence to read team decisions. Re-verify the link before relying on it: if it
 ever stops working, regenerate it from the Developer Console (regenerating
 disables the old link).
 
@@ -55,15 +55,31 @@ The same checks run from three places: the Jira issue panel, the Rovo
 agent, and MCP. The checks are deterministic — the verdict is computed by the
 tool, not by the model.
 
-One honest limit: the verdict appears in the Jira panel, the Rovo chat,
-and MCP — not as a native check on the Bitbucket pull request page. A
-native Bitbucket required merge check cannot be registered from this
-app, because Forge forbids mixing the Bitbucket workspace scope
-(`read:pullrequest:bitbucket`) with Jira/Confluence site scopes in one
-app (`forge lint` fails both ways). A separate Bitbucket-only app would
-be needed for that; it is post-hackathon work. Until then the verdict is
-advisory: it tells you not to merge, but nothing on the pull request
-page blocks the merge by itself.
+Also live in production 3.4.0:
+
+- **Evidence-bound sign-off**: backend reruns all 11 checks at sign-off,
+  stores verdict, counts, full evidence checklist, history, and a SHA-256
+  receipt chain.
+- **Release Radar**: project page ranks NO-GO first, unsigned second, and
+  signed GO last — no guessed score.
+- **Post verdict to issue**: writes the recomputed verdict and evidence
+  checklist as a Jira comment.
+- **Token state**: panel detects a configured Bitbucket token and hides
+  setup; public repositories can be checked with no token. Private
+  repositories still need a scoped read token the first time.
+- **Rovo skill + SKILL.md**: reusable merge-readiness instructions in
+  [`SKILL.md`](SKILL.md).
+- **MCP**: shared Jira/Confluence installation; verified GO 11/11 for the
+  demo issue/PR after compatibility migration.
+
+## Native Bitbucket guard
+
+**Proof Merge Guard 3.1.0** is a separate Bitbucket companion app because
+Forge cannot mix Bitbucket workspace scopes with Jira/Confluence site
+scopes in one app. Enable it as a required custom merge check. Verified:
+demo PR #1 passes and PR #5 is blocked for a banned pattern. Honest limit:
+the guard checks sensitive files, secret-like added lines, and banned
+patterns; the full 11-check decision verdict lives in the main app.
 
 ## Setup
 
@@ -74,11 +90,10 @@ the steps below are the short version).
 2. Create the sample data ([`sample-data.md`](sample-data.md)): one Jira
    issue, one Confluence decision page with a constraint, one Bitbucket
    pull request.
-3. Store a read-only Bitbucket API token: open Rovo Chat and say
-   `Set up the Bitbucket token`, then give your Atlassian account email
-   and the token when asked. Rovo stores it and never repeats it back.
-   Without a token the agent says so clearly (UNKNOWN, with setup
-   guidance) — it never fabricates a verdict.
+3. Public repositories need no token. For a private repository, create a
+   scoped Bitbucket API token (`read:pullrequest:bitbucket` +
+   `read:repository:bitbucket`) and paste it once in the Jira panel.
+   Afterwards the panel shows token configured and hides setup.
 4. Open the issue, open the Proof-Before-Merge panel, paste the PR URL,
    click **Check merge readiness**. Or ask Rovo: `Is this PR ready to
    merge?` Ask Rovo by issue key (e.g., 'Is CLSD-6 ready to merge?') —
@@ -89,14 +104,14 @@ the steps below are the short version).
 Full policy: [Privacy Policy](PRIVACY.md).
 
 - **Stored:** one thing — the Bitbucket API token the site admin
-  provides. It is stored in Forge app storage, separately for each
+  provides. It is stored in Forge app storage, in the shared
   installation, with `kvs.setSecret` (encrypted at rest, readable only
   by this app's own backend). It is never returned to any user, never
   shown in any answer, and never logged.
 - **Read on demand, not stored:** the Jira issue, the Confluence
   decision pages, the Teamwork Graph context, and the Bitbucket PR diff.
-  They are read to produce a verdict and are not persisted. The app
-  stores no names, email addresses, or other personal data of users.
+  Sign-off records store verdict, counts, evidence checklist, time, and
+  account ID where available. Other content is read to produce a verdict.
 - **The deterministic check uses no LLM.** The panel and the MCP tools
   run in Forge functions; your content stays inside the Atlassian site
   and the Bitbucket API call.
@@ -120,21 +135,21 @@ Full policy: [Privacy Policy](PRIVACY.md).
 | Permission | Why the app needs it |
 |---|---|
 | `read:jira-work` | Read the Jira issue (summary, status, assignee) for the check. |
+| `write:jira-work` | Post the verdict comment when the user clicks Post verdict to issue. |
 | `read:confluence-content.summary` | Read the Confluence decision pages. |
 | `search:confluence` | Find the decision pages that mention the issue key (or a linked goal key). |
-| `storage:app` | Store the Bitbucket token (secret store) per installation. |
+| `storage:app` | Store the Bitbucket token secret and sign-off receipts. |
 | `read:graph:issue:jira` | Teamwork Graph: issues linked to the checked issue. |
 | `read:graph:goal:atlassian` | Teamwork Graph: goals linked to the checked issue (also used to find goal-level decisions). |
 | `read:graph:pull-request:external` | Teamwork Graph: pull requests linked through the graph. |
 | Egress `https://api.bitbucket.org` | Read pull requests through the Bitbucket REST API. Forge cannot hold Bitbucket workspace scopes together with Jira site scopes, so PRs are read with the stored token instead of a native Bitbucket scope. |
 
-The app requests no write scope on Jira, Confluence, or Bitbucket. It
-never merges, declines, closes, edits, or comments on anything.
+The only Jira write is the verdict comment the user explicitly posts. It
+never merges, declines, or closes pull requests.
 
 ## Deletion
 
-- **Replace the token:** ask Rovo to set a new token (the new value
-  overwrites the old one), or revoke the token in Bitbucket
+- **Replace the token:** use Replace token in the panel, or revoke it in Bitbucket
   (**Personal settings → API tokens**). Once revoked at the source, the
   stored copy stops working.
 - **Remove the stored token and all app data:** uninstall the app
