@@ -66,4 +66,4 @@ CLSD-6 GO 11/11. False GO in these live fixtures: 0.
 
 Latest: test-weakening detection (skipped/focused/deleted tests, code without test change), comment/string-aware banned-pattern scan with file:line evidence, and JSON + SARIF 2.1.0 evidence-pack export.
 
-Adversarial update: 40 cases total, TP22 FP0 TN18 FN0 on labelled fixtures. Known limit stated plainly: obfuscated calls (window["ev"+"al"], aliased setInterval, split secret strings, spaced document . write) are not caught by the literal deterministic scan; they are labelled ALLOW in the fixture to document the limit, not hidden. Precision/recall 1.000 is on this small author-written fixture, not an independent held-out set.
+Adversarial update: 40 cases total, TP22 FP0 TN18 FN0 on labelled fixtures.Obfuscation alias/split/spaced/innerHTML+=/split-secret patterns in the fixture are caught; patterns outside the fixture remain a stated limit. write) are not caught by the literal deterministic scan; they are labelled ALLOW in the fixture to document the limit, not hidden. Precision/recall 1.000 is on this small author-written fixture, not an independent held-out set.
