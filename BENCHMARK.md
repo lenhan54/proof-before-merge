@@ -1,6 +1,6 @@
 # Benchmark — Proof-Before-Merge (self-reported, author-run)
 
-Production main app **3.22.0**, Proof Merge Guard **3.7.0** (deployed 22 Dec 2026).
+Production main app **3.25.0**, Proof Merge Guard **3.7.0** (deployed 22 Dec 2026).
 
 ## Deterministic suites
 10 suites, 217 PASS lines, all exit 0 on 22 Dec 2026: age 20, constraints 29,
