@@ -169,7 +169,7 @@ document.querySelectorAll(".tabs button").forEach(b =>
   b.addEventListener("click", () => render(b.dataset.scenario)));
 render("go");
 </script>
-<section style="max-width:900px;margin:24px auto;font-family:sans-serif"><h2>Also live</h2><p>Evidence-bound sign-off with SHA-256 receipt. Release Radar ranks NO-GO first. Post verdict to issue. Native Bitbucket merge check blocks decision violations. MCP shares one installation. Production 3.33.0: acknowledge FAIL with reason, one-click fix plan, what-if simulation, acceptance view. Guard 3.10.0 checks merge conflicts.</p></section><p><a href="?demo=go">One-click demo: GO scenario</a></p><section style="max-width:900px;margin:24px auto;font-family:sans-serif"><h2>Check a live GitHub PR (no install, no token)</h2><p>Paste a public GitHub pull request URL. Your browser reads the PR and its changed files from the public GitHub API and runs the same deterministic Guard rules: sensitive paths, secret-like added lines (including split-string form), and banned patterns with alias/computed-member detection. Nothing is sent to us.</p><p><input id="ghpr" size="64" placeholder="https://github.com/owner/repo/pull/123"> <button id="ghgo">Check PR</button></p><pre id="ghout" style="white-space:pre-wrap"></pre></section>
+<section style="max-width:900px;margin:24px auto;font-family:sans-serif"><h2>Also live</h2><p>Evidence-bound sign-off with SHA-256 receipt. Release Radar ranks NO-GO first. Post verdict to issue. Native Bitbucket merge check blocks decision violations. MCP shares one installation. Production 3.33.0: acknowledge FAIL with reason, one-click fix plan, what-if simulation, acceptance view. Guard 3.10.0 checks merge conflicts.</p></section><p><a href="?demo=go">One-click demo: GO scenario</a></p><section style="max-width:900px;margin:24px auto;font-family:sans-serif"><h2>Check a live GitHub PR (no install, no token)</h2><p>Paste a public GitHub pull request URL. Your browser reads the PR and its changed files from the public GitHub API and runs the same deterministic Guard rules: sensitive paths, secret-like added lines (including split-string form), and banned patterns with alias/computed-member detection, independent reviewer approval, and test-weakening. Nothing is sent to us.</p><p><input id="ghpr" size="64" placeholder="https://github.com/owner/repo/pull/123"> <button id="ghgo">Check PR</button></p><pre id="ghout" style="white-space:pre-wrap"></pre></section>
 <script>
 document.getElementById('ghgo').onclick=async()=>{
  const out=document.getElementById('ghout'); const m=document.getElementById('ghpr').value.match(/github\.com\/([^/]+)\/([^/]+)\/pull\/(\d+)/);
@@ -179,16 +179,16 @@ document.getElementById('ghgo').onclick=async()=>{
   const base='https://api.github.com/repos/'+m[1]+'/'+m[2]+'/pulls/'+m[3];
   const pr=await (await fetch(base)).json();
   if(!pr.title){out.textContent='PR not readable (private repo or rate limit): '+(pr.message||'unknown');return;}
-  const files=await (await fetch(base+'/files?per_page=100')).json();
+  const files=await (await fetch(base+'/files?per_page=100')).json(); const reviews=await (await fetch(base+'/reviews?per_page=100')).json().catch(()=>[]); const approved=Array.isArray(reviews)&&reviews.some(r=>r.state==='APPROVED'&&r.user&&r.user.login!==pr.user.login);
   const SENS=/(^|\/)\.env(\.|$)|\.(pem|key|p12|pfx)$|(^|\/)id_rsa|secret|password|credential/i;
   const SECRET=/(AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{30,}|xox[baprs]-[A-Za-z0-9-]{10,}|sk-[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{20,})/;
   const BANNED=/\beval\s*\(|\bsetInterval\s*\(|\.innerHTML\s*\+?=|document\s*\.\s*write\s*\(|\bFunction\s*\(|\[\s*["']ev["']\s*\+|const\s+\w+\s*=\s*(window\.|globalThis\.)?(eval|setInterval)\b/;
-  let fails=[];
+  let fails=[]; if(pr.state==='open'&&!approved) fails.push('FAIL no independent reviewer approval yet');
   for(const f of files){
     if(SENS.test(f.filename)&&!/\.env\.(example|sample|template)$/.test(f.filename)&&!/\.(md|mdx|txt)$/.test(f.filename)) fails.push('FAIL sensitive path: '+f.filename);
     const added=(f.patch||'').split('\n').filter(l=>l.startsWith('+')).map(l=>l.slice(1)).join('\n');
     if(SECRET.test(added)||SECRET.test(added.replace(/["'`+\s]/g,''))) fails.push('FAIL secret-like added lines: '+f.filename);
-    if(BANNED.test(added)) fails.push('FAIL banned pattern: '+f.filename);
+    if(BANNED.test(added)) fails.push('FAIL banned pattern: '+f.filename); const removed=(f.patch||'').split('\n').filter(l=>l.startsWith('-')&&!l.startsWith('---')).join('\n'); if(/test|spec/i.test(f.filename)&&/(expect|assert|\.skip|xit\(|xdescribe)/.test(removed)&&!/expect|assert/.test(added)) fails.push('FAIL test-weakening: '+f.filename);
   }
   out.textContent='PR: '+pr.title+'\nState: '+pr.state+' | Files: '+files.length+' | Author: '+pr.user.login+'\nVerdict: '+(fails.length?'NO-GO':'GO (Guard rules)')+'\n'+(fails.length?fails.join('\n'):'PASS no sensitive files, no secret-like added lines, no banned pattern.')+'\nCoverage: public GitHub API, first 100 files; Jira/Confluence decision checks run in the installed app.';
  }catch(e){out.textContent='Error: '+e.message;}
