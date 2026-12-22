@@ -44,7 +44,7 @@ as a regression check, not a field accuracy claim.
 | verdict NEEDS-MORE-EVIDENCE | NEEDS-MORE-EVIDENCE | NEEDS-MORE-EVIDENCE | correct |
 | verdict NO-GO | NO-GO | NO-GO | correct |
 
-**Expanded adversarial fixture: 40 cases, TP=22 FP=0 TN=18 FN=0 FN=0, precision=1.000, recall=1.000, false GO=0/4 verdict fixtures, test-weakening 4/4.**
+**Expanded adversarial fixture: 40 cases, TP=22 FP=0 TN=18 FN=0, precision=1.000, recall=1.000, false GO=0/4 verdict fixtures, test-weakening 4/4.**
 Comment/string false positives were removed by comment/string-aware scanning; secret scanning still scans strings/comments.
 
 ## Live fixtures
