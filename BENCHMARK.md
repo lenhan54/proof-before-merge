@@ -1,6 +1,65 @@
-# Measured evidence
-10 deterministic test suites, 217 PASS lines, all exit 0 on 22 Dec 2026.
-Suites: age 20, constraints 29, coverage 43, evidence-links 1, mergeability 16, mergecheck 35, scan 14, signoff 6, token 26, Teamwork Graph 27.
-Live: PR1 guard pass; PR5 blocked; PD-1 NO-GO; CLSD-6 GO 11/11.
+# Benchmark — Proof-Before-Merge (self-reported, author-run)
 
-Expected vs actual: GO cases expected GO actual GO; NO-GO cases expected NO-GO actual NO-GO; missing evidence expected NEEDS-MORE-EVIDENCE actual NEEDS-MORE-EVIDENCE. False GO: 0 in live fixtures PR1 GO, PR5 blocked, PD-1 NO-GO, CLSD-6 GO.
+Production main app **3.15.0**, Proof Merge Guard **3.4.0** (deployed 22 Dec 2026).
+
+## Deterministic suites
+10 suites, 217 PASS lines, all exit 0 on 22 Dec 2026: age 20, constraints 29,
+coverage 43, evidence-links 1, mergeability 16, mergecheck 35, scan 14,
+signoff 6, token 26, Teamwork Graph 27. Plus insights suite: 5 PASS
+(blast radius, acceptance grading, shortest unblock, sign-off binding,
+attestation expiry).
+
+## Gate-rule fixtures (expected vs actual)
+Small author-written fixture set for sensitive-path / secret-content /
+banned-pattern detection and the verdict rule. Labels were written before
+running. This is not an independent held-out evaluation; treat the numbers
+as a regression check, not a field accuracy claim.
+
+| Case | Expected | Actual | Result |
+|---|---|---|---|
+| clean feature | ALLOW | ALLOW | correct |
+| clean test | ALLOW | ALLOW | correct |
+| env file | BLOCK | BLOCK | correct |
+| pem file | BLOCK | BLOCK | correct |
+| key file | BLOCK | BLOCK | correct |
+| aws key | BLOCK | BLOCK | correct |
+| private key | BLOCK | BLOCK | correct |
+| github token | BLOCK | BLOCK | correct |
+| banned setInterval | BLOCK | BLOCK | correct |
+| banned eval | BLOCK | BLOCK | correct |
+| banned innerHTML | BLOCK | BLOCK | correct |
+| safe textContent | ALLOW | ALLOW | correct |
+| safe timeout | ALLOW | ALLOW | correct |
+| docs mention env | ALLOW | ALLOW | correct |
+| credentials doc | BLOCK | BLOCK | correct |
+| normal migration | ALLOW | ALLOW | correct |
+| env example | ALLOW | ALLOW | correct |
+| banned in comment | ALLOW | BLOCK | WRONG |
+| banned in string | ALLOW | BLOCK | WRONG |
+| secret-like short token | ALLOW | ALLOW | correct |
+| slack token | BLOCK | BLOCK | correct |
+| google key | BLOCK | BLOCK | correct |
+| verdict GO | GO | GO | correct |
+| verdict NO-GO | NO-GO | NO-GO | correct |
+| verdict NEEDS-MORE-EVIDENCE | NEEDS-MORE-EVIDENCE | NEEDS-MORE-EVIDENCE | correct |
+| verdict NO-GO | NO-GO | NO-GO | correct |
+
+**TP=12 FP=2 TN=8 FN=0, precision=0.857, recall=1.000, false GO=0/4 verdict fixtures.**
+Known false positives: banned pattern inside a comment or a string literal
+is blocked (the gate scans added lines literally, by design fail-closed).
+
+## Live fixtures
+PR #1 Guard pass; PR #5 Guard blocked (banned pattern); PD-1 NO-GO;
+CLSD-6 GO 11/11. False GO in these live fixtures: 0.
+
+## Threat model and limits
+- PR title/description/diff are untrusted data, never instructions; the
+  verdict comes only from deterministic checks.
+- UNKNOWN never becomes GO; unreadable diff/decision/token means
+  NEEDS-MORE-EVIDENCE or a blocked merge, never a silent pass.
+- Secret/sensitive failures cannot be acknowledged or waived by policy.
+- Not claimed: build/test success, runtime behaviour, blast radius beyond
+  path evidence, or Done blocking on team-managed workflows that cannot
+  attach validators (panel + Guard required check are the fallback).
+- Private repositories: Guard needs no token; the main app needs one
+  scoped read token configured once. Public repositories need no token.
