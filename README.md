@@ -74,7 +74,7 @@ Also live in production 3.31.0:
 
 ## Native Bitbucket guard
 
-**Proof Merge Guard 3.7.0** is a separate Bitbucket companion app because
+**Proof Merge Guard 3.8.0** is a separate Bitbucket companion app because
 Forge cannot mix Bitbucket workspace scopes with Jira/Confluence site
 scopes in one app. Enable it as a required custom merge check. Verified:
 demo PR #1 passes and PR #5 is blocked for a banned pattern. Honest limit:
@@ -176,7 +176,7 @@ never merges, declines, or closes pull requests.
 Contact: nguyenlekimson54@gmail.com
 
 
-Latest in 3.31.0 / Guard 3.7.0: blast radius from path evidence, acceptance
+Latest in 3.31.0 / Guard 3.8.0: blast radius from path evidence, acceptance
 criteria graded per check and bound into the SHA-256 sign-off receipt,
 shortest unblock path, coverage ("what was not reviewed"), acknowledge FAIL
 only with a concrete reason and 7-day expiry (secret/sensitive failures can
@@ -190,7 +190,9 @@ on unreadable diff content. Benchmark: see BENCHMARK.md (217 PASS + insights
 
 Latest: test-weakening detection (skipped/focused/deleted tests, code without test change), comment/string-aware banned-pattern scan with file:line evidence, and JSON + SARIF 2.1.0 evidence-pack export.
 
-Latest 3.31.0 / Guard 3.7.0: sign-off receipt binds repo + exact head/base commit (changed head invalidates attestation), PR author cannot acknowledge own FAIL, real Jira acceptance criteria parsed and graded, superseded-decision detection, test-weakening, SARIF/JSON evidence pack. Main app egresses only to api.bitbucket.org to read PR diffs (Forge cannot combine Bitbucket workspace scopes with Jira site scopes), so it is not Runs-on-Atlassian eligible; Guard is eligible and zero-token.
+Latest 3.31.0 / Guard 3.8.0: sign-off receipt binds repo + exact head/base commit (changed head invalidates attestation), PR author cannot acknowledge own FAIL, real Jira acceptance criteria parsed and graded, superseded-decision detection, test-weakening, SARIF/JSON evidence pack. Main app egresses only to api.bitbucket.org to read PR diffs (Forge cannot combine Bitbucket workspace scopes with Jira site scopes), so it is not Runs-on-Atlassian eligible; Guard is eligible and zero-token.
 
 One-comment update: reruns update the existing verdict comment instead of spamming the issue.
 Remediation: one-click subtask from shortest unblock, deduplicated.
+
+GitHub PR URLs are recognized in the simulator judge path; live GitHub enforcement uses the same deterministic rules when connected.
