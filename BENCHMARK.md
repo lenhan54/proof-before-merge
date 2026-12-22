@@ -1,6 +1,6 @@
 # Benchmark — Proof-Before-Merge (self-reported, author-run)
 
-Production main app **3.20.0**, Proof Merge Guard **3.7.0** (deployed 22 Dec 2026).
+Production main app **3.22.0**, Proof Merge Guard **3.7.0** (deployed 22 Dec 2026).
 
 ## Deterministic suites
 10 suites, 217 PASS lines, all exit 0 on 22 Dec 2026: age 20, constraints 29,
@@ -44,7 +44,7 @@ as a regression check, not a field accuracy claim.
 | verdict NEEDS-MORE-EVIDENCE | NEEDS-MORE-EVIDENCE | NEEDS-MORE-EVIDENCE | correct |
 | verdict NO-GO | NO-GO | NO-GO | correct |
 
-**Expanded adversarial fixture: 40 cases, TP=22 FP=0 TN=18 FN=0, precision=1.000, recall=1.000, false GO=0/4 verdict fixtures, test-weakening 4/4.**
+**Expanded adversarial fixture: 44 cases, TP=24 FP=0 TN=20 FN=0, precision=1.000, recall=1.000, false GO=0/4 verdict fixtures, test-weakening 4/4.**
 Comment/string false positives were removed by comment/string-aware scanning; secret scanning still scans strings/comments.
 
 ## Live fixtures
@@ -66,4 +66,4 @@ CLSD-6 GO 11/11. False GO in these live fixtures: 0.
 
 Latest: test-weakening detection (skipped/focused/deleted tests, code without test change), comment/string-aware banned-pattern scan with file:line evidence, and JSON + SARIF 2.1.0 evidence-pack export.
 
-Adversarial update: 40 cases total, TP22 FP0 TN18 FN0 on labelled fixtures. Obfuscation alias/split/spaced/innerHTML+=/split-secret patterns in the fixture are caught; patterns outside the fixture remain a stated limit. Precision/recall 1.000 is on this small author-written fixture, not an independent held-out set.
+Adversarial update: 44 cases total, TP24 FP0 TN20 FN0 on labelled fixtures. Obfuscation alias/split/spaced/innerHTML+=/split-secret patterns in the fixture are caught; patterns outside the fixture remain a stated limit. Precision/recall 1.000 is on this small author-written fixture, not an independent held-out set.
