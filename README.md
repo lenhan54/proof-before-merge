@@ -9,7 +9,7 @@ gives a deterministic verdict: GO, NO-GO, or NEEDS-MORE-EVIDENCE.
 
 [Install Proof-Before-Merge](https://developer.atlassian.com/console/install/dfa5d44d-2da6-46e7-ab44-b989c8726b73?signature=AYABeOkFBbJzuVjAxWMJA8%2Bsc34AAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBAfFUf5rrSiBISMb3x%2FF%2BCgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDGXQNPbWym3WL5xdwQIBEIA7oj%2BIYIxxwEwdQ%2Bu7VZXLyoUUz5Z%2Fqc70pcf8%2B4cloza%2FOUKC8341kOcWLXtSv7Uk3NHz3OTPXy9JC8wAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgE0M3TYR6DbiwdIlfLPtqMpAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMYHvbBtN5Kxzn6IZ%2FAgEQgDuEVilDBDEteJ4HBVyMU9pOSTqK4YGq2fGKaheR7TuveOg6B%2FShvTeOzmC83%2FqeC%2F4fh8dQGn0EV2RnjQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAWx4LiC1m3qyzfROoouRO7MAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAz6EaZlm1BaVUkSOZcCARCAOy626Z84Xc458Zlc%2BHPxcNeoWnEKPA9%2FZQnZ1e1Zgu9FzIUbDe4U8QWECtd6d0S6lPAa57ixj2Ogp8o0AgAAAAAMAAAQAAAAAAAAAAAAAAAAAKsiAQXMMT4ezzSHSP4s7G3%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADLRPXp6LMsHUQBmInzkWveSMFzAPWcimI4Rm%2B4R3ucYTL8KsofD1zz1S0I4yBz%2F8rs9vR2tGEokVbroH%2F2IMlI078Y%3D&product=confluence&product=jira)
 
-Production main app **3.4.0**. Install takes about two minutes. Jira is
+Production main app **3.10.0**. Install takes about two minutes. Jira is
 required and Confluence is optional in Forge compatibility, so both share
 one installation and storage; connect Confluence to read team decisions. Re-verify the link before relying on it: if it
 ever stops working, regenerate it from the Developer Console (regenerating
@@ -55,7 +55,7 @@ The same checks run from three places: the Jira issue panel, the Rovo
 agent, and MCP. The checks are deterministic — the verdict is computed by the
 tool, not by the model.
 
-Also live in production 3.4.0:
+Also live in production 3.10.0:
 
 - **Evidence-bound sign-off**: backend reruns all 11 checks at sign-off,
   stores verdict, counts, full evidence checklist, history, and a SHA-256
@@ -74,7 +74,7 @@ Also live in production 3.4.0:
 
 ## Native Bitbucket guard
 
-**Proof Merge Guard 3.1.0** is a separate Bitbucket companion app because
+**Proof Merge Guard 3.3.0** is a separate Bitbucket companion app because
 Forge cannot mix Bitbucket workspace scopes with Jira/Confluence site
 scopes in one app. Enable it as a required custom merge check. Verified:
 demo PR #1 passes and PR #5 is blocked for a banned pattern. Honest limit:
@@ -173,3 +173,6 @@ never merges, declines, or closes pull requests.
 - Sample data: [sample-data.md](sample-data.md)
 
 Contact: nguyenlekimson54@gmail.com
+
+
+Latest: acknowledge FAIL with reason, company-managed workflow validator, one-click fix plan, what-if simulation, acceptance view, guard merge-conflict check. Measured 22 Dec 2026: 10 deterministic test suites, 217 PASS lines, all exit 0.
