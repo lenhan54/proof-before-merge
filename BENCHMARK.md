@@ -1,6 +1,6 @@
 # Benchmark — Proof-Before-Merge (self-reported, author-run)
 
-Production main app **3.26.0**, Proof Merge Guard **3.7.0** (deployed 22 Dec 2026).
+Production main app **3.28.0**, Proof Merge Guard **3.7.0** (deployed 22 Dec 2026).
 
 ## Deterministic suites
 10 suites, 217 PASS lines, all exit 0 on 22 Dec 2026: age 20, constraints 29,
@@ -68,3 +68,4 @@ Latest: test-weakening detection (skipped/focused/deleted tests, code without te
 
 Adversarial update: 44 cases total, TP24 FP0 TN20 FN0 on labelled fixtures. Obfuscation alias/split/spaced/innerHTML+=/split-secret patterns in the fixture are caught; patterns outside the fixture remain a stated limit. Precision/recall 1.000 is on this small author-written fixture, not an independent held-out set.
 Held-out blind-ish set: 12 cases TP7 FP0 TN5 FN0 precision/recall 1.000, labels frozen in tests/benchmark-heldout.mjs SHA256 6d66182d2a44ed758c81c4e4fe1759f9eb31552a0ca932220e93d927995b1e64, rerun: node tests/benchmark-heldout.mjs. Still not third-party independent. Platform limits documented: Forge scope split, team-managed validator fallback.
+COO blind set: 20 cases TP10 FP0 TN10 FN0 precision/recall 1.000 after alias-chain/template/computed-member fix; initial run recall 0.500 recorded honestly.
